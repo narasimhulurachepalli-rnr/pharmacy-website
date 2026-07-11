@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaCare - Premium Online Pharmacy</title>
+    <!-- CSS stylesheet -->
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container nav-wrapper">
+            <a href="index.html" class="logo">
+                <i class="fas fa-heartbeat"></i> PharmaCare
+            </a>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <span id="nav-custom-links"></span>
+            </nav>
+            <div class="nav-actions" id="nav-right">
+                <!-- Logged in items loaded dynamically -->
+                <a href="login.html" class="nav-link">Login</a>
+                <a href="login.html?tab=register" class="btn btn-primary nav-btn">Register</a>
+            </div>
+            <!-- Shopping Cart button -->
+            <button onclick="toggleCartDrawer()" class="cart-trigger-btn ml-4">
+                <i class="fas fa-shopping-bag"></i>
+                <span class="cart-badge" id="cart-badge" style="display: none;">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero-banner">
+            <div class="px-6 md:px-12 max-w-4xl">
+                <h1 class="hero-title">Your Health, Our Priority</h1>
+                <p class="hero-subtitle">Order genuine medicines, vitamins, and healthcare essentials from the comfort of your home. Fast, reliable, and secure.</p>
+                <a href="#storefront" class="btn btn-primary btn-lg">Browse Medicines</a>
+            </div>
+        </section>
+
+        <!-- Storefront section -->
+        <section id="storefront" class="py-4">
+            <h2 class="text-3xl font-extrabold text-slate-800 mb-6">Search & Browse Medicines</h2>
+            
+            <!-- Filters row -->
+            <div class="filter-section">
+                <!-- Live Search -->
+                <div class="search-input-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" oninput="handleSearch(this.value)" class="form-control" placeholder="Search medicines, brands, ingredients...">
+                </div>
+
+                <!-- Price range slider -->
+                <div class="price-range-wrapper">
+                    <span class="text-sm font-semibold text-slate-500">Max Price:</span>
+                    <input type="range" min="10" max="1000" value="1000" oninput="handlePriceFilter(0, this.value)" class="cursor-pointer">
+                    <span class="text-sm font-bold text-slate-700 w-24 text-right" id="price-range-label">₹0 - ₹1000</span>
+                </div>
+
+                <!-- Sort selector -->
+                <div>
+                    <select onchange="handleSortChange(this.value)" class="form-control form-control-simple font-semibold">
+                        <option value="name_asc">Sort: A to Z</option>
+                        <option value="name_desc">Sort: Z to A</option>
+                        <option value="price_asc">Price: Low to High</option>
+                        <option value="price_desc">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Categories bar -->
+            <div class="mb-8 overflow-hidden">
+                <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-3">Filter by Category</h3>
+                <div class="filter-pills-wrapper" id="category-filters">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Products Listing Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:grid-cols-4 gap-6" id="medicines-container">
+                <!-- Loaded dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Drawer panel -->
+    <div class="drawer" id="cart-drawer">
+        <div class="drawer-header">
+            <h3 class="text-lg font-bold">Shopping Cart</h3>
+            <button onclick="toggleCartDrawer()" class="btn btn-outline btn-sm"><i class="fas fa-times"></i> Close</button>
+        </div>
+        <div class="drawer-body" id="cart-items-list">
+            <!-- Loaded dynamically -->
+        </div>
+        <div class="drawer-footer">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-slate-500 font-semibold">Grand Total:</span>
+                <span class="text-2xl font-extrabold text-slate-800" id="cart-summary-total">₹0.00</span>
+            </div>
+            <button onclick="toggleCheckoutModal(true)" class="btn btn-primary w-full py-3" id="cart-checkout-btn" disabled>Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkout-modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-xl font-bold">Checkout Confirmation</h3>
+                <button onclick="toggleCheckoutModal(false)" class="text-slate-400 hover:text-slate-600 border-none bg-transparent cursor-pointer text-lg"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="checkout-form">
+                <div class="p-6 flex flex-column gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Delivery Address</label>
+                        <textarea id="checkout-address" rows="3" class="form-control form-control-simple" required placeholder="Enter complete home or delivery address..."></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Payment Method</label>
+                        <select id="checkout-payment" class="form-control form-control-simple" required>
+                            <option value="Cash on Delivery">Cash on Delivery</option>
+                            <option value="Card Payment">Card / Online Payment (on delivery)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="p-6 bg-slate-50 flex justify-end gap-3 rounded-b-lg">
+                    <button type="button" onclick="toggleCheckoutModal(false)" class="btn btn-outline">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Place Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script assets -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Start scripts
+        document.addEventListener("DOMContentLoaded", () => {
+            initStorefront();
+        });
+
+        document.getElementById("checkout-form").addEventListener("submit", (e) => {
+            placeCustomerOrder(e);
+        });
+    </script>
+</body>
+</html>

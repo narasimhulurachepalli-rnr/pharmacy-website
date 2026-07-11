@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaCare - Executive Administration Control Center</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-main">
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container nav-wrapper">
+            <a href="index.html" class="logo">
+                <i class="fas fa-heartbeat"></i> PharmaCare <span class="text-xs font-semibold uppercase tracking-wide bg-slate-800 text-white py-1 px-2 rounded-md ml-2">Admin Panel</span>
+            </a>
+            <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Back to Storefront</a>
+        </div>
+    </header>
+
+    <div class="admin-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-link active" data-tab="dashboard">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </div>
+            <div class="sidebar-link" data-tab="medicines">
+                <i class="fas fa-pills"></i> Manage Medicines
+            </div>
+            <div class="sidebar-link" data-tab="categories">
+                <i class="fas fa-tags"></i> Manage Categories
+            </div>
+            <div class="sidebar-link" data-tab="users">
+                <i class="fas fa-users"></i> Manage Users
+            </div>
+            <div class="sidebar-link" data-tab="orders">
+                <i class="fas fa-truck-moving"></i> Manage Orders
+            </div>
+        </aside>
+
+        <!-- Main section views -->
+        <main class="admin-main">
+
+            <!-- 1. DASHBOARD SECTION -->
+            <section id="dashboard-section" class="admin-section">
+                <h1 class="text-3xl font-extrabold text-slate-800 mb-6">Executive Summary Dashboard</h1>
+                
+                <!-- Stat widgets -->
+                <div class="stats-grid">
+                    <div class="stat-card card">
+                        <div>
+                            <span class="text-slate-400 text-xs uppercase tracking-wide font-semibold">Total Revenue</span>
+                            <div class="stat-value" id="stat-total-revenue">₹0.00</div>
+                        </div>
+                        <div class="stat-icon bg-teal-light"><i class="fas fa-indian-rupee-sign"></i></div>
+                    </div>
+                    <div class="stat-card card">
+                        <div>
+                            <span class="text-slate-400 text-xs uppercase tracking-wide font-semibold">Total Medicines</span>
+                            <div class="stat-value" id="stat-medicines">0</div>
+                        </div>
+                        <div class="stat-icon bg-blue-light"><i class="fas fa-capsules"></i></div>
+                    </div>
+                    <div class="stat-card card">
+                        <div>
+                            <span class="text-slate-400 text-xs uppercase tracking-wide font-semibold">Total Orders</span>
+                            <div class="stat-value" id="stat-orders">0</div>
+                        </div>
+                        <div class="stat-icon bg-purple-light"><i class="fas fa-clipboard-list"></i></div>
+                    </div>
+                    <div class="stat-card card">
+                        <div>
+                            <span class="text-slate-400 text-xs uppercase tracking-wide font-semibold">Registered Users</span>
+                            <div class="stat-value" id="stat-users">0</div>
+                        </div>
+                        <div class="stat-icon bg-blue-light"><i class="fas fa-user-friends"></i></div>
+                    </div>
+                    <div class="stat-card card">
+                        <div>
+                            <span class="text-slate-400 text-xs uppercase tracking-wide font-semibold">Low Stock Alert</span>
+                            <div class="stat-value text-rose-500" id="stat-low-stock">0</div>
+                        </div>
+                        <div class="stat-icon bg-rose-light"><i class="fas fa-exclamation-triangle"></i></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Chart Panel -->
+                    <div class="card p-6 lg:col-span-2 bg-white flex flex-column justify-between">
+                        <h3 class="text-lg font-bold border-b border-slate-100 pb-3 mb-4"><i class="fas fa-chart-area text-teal-600"></i> Revenue Sales Chart (Last 7 Days)</h3>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="revenue-chart" style="width: 100%; height: 240px;"></canvas>
+                        </div>
+                    </div>
+                    <!-- Low Stock Alerts panel -->
+                    <div class="card p-6 bg-white flex flex-column justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-100 pb-3 mb-4 text-rose-500"><i class="fas fa-exclamation-circle"></i> Low Stock Warnings</h3>
+                            <div class="table-responsive">
+                                <table class="table text-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Medicine</th>
+                                            <th>Brand</th>
+                                            <th>Stock</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dash-low-stock-list">
+                                        <!-- Loaded dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Orders Panel -->
+                    <div class="card p-6 lg:col-span-3 bg-white">
+                        <h3 class="text-lg font-bold border-b border-slate-100 pb-3 mb-4"><i class="fas fa-history text-teal-600"></i> Recent Order Transactions</h3>
+                        <div class="table-responsive">
+                            <table class="table text-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Items</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-recent-orders-list">
+                                    <!-- Loaded dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. MEDICINES SECTION -->
+            <section id="medicines-section" class="admin-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-extrabold text-slate-800">Pharmacy Medicine Catalog</h1>
+                    <button onclick="openMedicineModal()" class="btn btn-primary"><i class="fas fa-plus"></i> Add New Medicine</button>
+                </div>
+
+                <div class="card bg-white p-6">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Medicine Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Manufacturer</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-medicines-list">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. CATEGORIES SECTION -->
+            <section id="categories-section" class="admin-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-extrabold text-slate-800">Medicine Category Classifications</h1>
+                    <button onclick="openCategoryModal()" class="btn btn-primary"><i class="fas fa-plus"></i> Add New Category</button>
+                </div>
+
+                <div class="card bg-white p-6">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Category Name</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-categories-list">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. USERS SECTION -->
+            <section id="users-section" class="admin-section hidden">
+                <h1 class="text-3xl font-extrabold text-slate-800 mb-6">Customer Accounts Directory</h1>
+
+                <div class="card bg-white p-6">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Customer Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Address</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-list">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. ORDERS SECTION -->
+            <section id="orders-section" class="admin-section hidden">
+                <h1 class="text-3xl font-extrabold text-slate-800 mb-6">Patient Orders Distribution Hub</h1>
+
+                <div class="card bg-white p-6">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Items Ordered</th>
+                                    <th>Total Amount</th>
+                                    <th>Order Date</th>
+                                    <th>Delivery Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-list">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Medicine Modal -->
+    <div class="modal" id="medicine-modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-xl font-bold" id="med-modal-title">Add Medicine</h3>
+                <button onclick="closeMedicineModal()" class="text-slate-400 hover:text-slate-600 border-none bg-transparent cursor-pointer text-lg"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="medicine-form" onsubmit="saveMedicine(e)">
+                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Medicine Name</label>
+                        <input type="text" id="med-name" class="form-control form-control-simple" required placeholder="Paracetamol 650">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Brand Name</label>
+                        <input type="text" id="med-brand" class="form-control form-control-simple" required placeholder="Cipla">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Category Classification</label>
+                        <select id="med-category-select" class="form-control form-control-simple" required>
+                            <!-- Category dropdown filled dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Manufacturer Company</label>
+                        <input type="text" id="med-manufacturer" class="form-control form-control-simple" required placeholder="Cipla Ltd">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Price (₹)</label>
+                        <input type="number" step="0.01" id="med-price" class="form-control form-control-simple" required placeholder="45.00">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Initial Stock Level</label>
+                        <input type="number" id="med-stock" class="form-control form-control-simple" required placeholder="100">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Expiry Date</label>
+                        <input type="date" id="med-expiry" class="form-control form-control-simple" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Medicine Image (Upload File)</label>
+                        <input type="file" id="med-image-file" accept="image/*" class="form-control form-control-simple">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Or Image URL Path</label>
+                        <input type="text" id="med-image-url" class="form-control form-control-simple" placeholder="http://...">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Medicine Details / Usage Description</label>
+                        <textarea id="med-desc" rows="3" class="form-control form-control-simple" placeholder="Usage details and precautions..."></textarea>
+                    </div>
+                </div>
+                <div class="p-6 bg-slate-50 flex justify-end gap-3 rounded-b-lg">
+                    <button type="button" onclick="closeMedicineModal()" class="btn btn-outline">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div class="modal" id="category-modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-xl font-bold" id="cat-modal-title">Add Category</h3>
+                <button onclick="closeCategoryModal()" class="text-slate-400 hover:text-slate-600 border-none bg-transparent cursor-pointer text-lg"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="category-form" onsubmit="saveCategory(e)">
+                <div class="p-6 flex flex-column gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Category Classification Name</label>
+                        <input type="text" id="cat-name" class="form-control form-control-simple" required placeholder="Pain Relief">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1">Category Description</label>
+                        <textarea id="cat-desc" rows="3" class="form-control form-control-simple" placeholder="Category classification usage profile..."></textarea>
+                    </div>
+                </div>
+                <div class="p-6 bg-slate-50 flex justify-end gap-3 rounded-b-lg">
+                    <button type="button" onclick="closeCategoryModal()" class="btn btn-outline">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            initAdminPanel();
+
+            // Patch modals forms
+            document.getElementById("medicine-form").addEventListener("submit", (e) => {
+                saveMedicine(e);
+            });
+
+            document.getElementById("category-form").addEventListener("submit", (e) => {
+                saveCategory(e);
+            });
+        });
+
+        // Patch e.preventDefault in inline html listeners
+        function saveMedicine(e) {
+            e.preventDefault();
+        }
+        function saveCategory(e) {
+            e.preventDefault();
+        }
+    </script>
+</body>
+</html>
